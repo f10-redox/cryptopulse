@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoPulse — Live Market Dashboard</title>
+    <meta name="description" content="Real-time cryptocurrency market dashboard. Live prices, 30-day charts, watchlist, and global market statistics.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=JetBrains+Mono:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='14'%3E◉%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+
+<!-- ============ HEADER ============ -->
+<header class="masthead">
+    <div class="masthead-inner">
+        <div class="brand">
+            <span class="brand-mark">◉</span>
+            <span class="brand-name">CryptoPulse</span>
+        </div>
+        <div class="masthead-meta">
+            <span class="date" id="currentDate"></span>
+            <span class="divider">·</span>
+            <span class="status" id="statusIndicator">
+                <span class="pulse-dot"></span>
+                <span id="statusText">Live</span>
+            </span>
+        </div>
+    </div>
+</header>
+
+<!-- ============ TICKER ============ -->
+<div class="ticker-wrap" id="tickerWrap" aria-label="Live price ticker">
+    <div class="ticker" id="ticker"></div>
+</div>
+
+<!-- ============ HERO / GLOBAL STATS ============ -->
+<section class="hero">
+    <div class="hero-inner">
+        <p class="eyebrow">Global market overview</p>
+        <h1 class="hero-title">The pulse of <em>digital assets</em></h1>
+
+        <div class="global-stats" id="globalStats">
+            <div class="stat-block">
+                <span class="stat-label">Total Market Cap</span>
+                <span class="stat-value" id="statMarketCap">—</span>
+                <span class="stat-change" id="statMarketCapChange">—</span>
+            </div>
+            <div class="stat-block">
+                <span class="stat-label">24h Volume</span>
+                <span class="stat-value" id="statVolume">—</span>
+            </div>
+            <div class="stat-block">
+                <span class="stat-label">BTC Dominance</span>
+                <span class="stat-value" id="statDominance">—</span>
+            </div>
+            <div class="stat-block">
+                <span class="stat-label">Active Coins</span>
+                <span class="stat-value" id="statActiveCoins">—</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ MAIN TABLE ============ -->
+<main class="container">
+
+    <div class="toolbar">
+        <div class="tabs" role="tablist">
+            <button class="tab is-active" data-view="all" role="tab">All Assets</button>
+            <button class="tab" data-view="watchlist" role="tab">
+                <span class="star-glyph">★</span> Watchlist <span class="count-pill" id="watchlistCount">0</span>
+            </button>
+            <button class="tab" data-view="gainers" role="tab">Top Gainers</button>
+            <button class="tab" data-view="losers" role="tab">Top Losers</button>
+        </div>
+
+        <div class="search-wrap">
+            <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="7" cy="7" r="5"/><path d="M14 14l-3-3"/>
+            </svg>
+            <input type="search" id="searchInput" placeholder="Search by name or symbol…" autocomplete="off">
+        </div>
+    </div>
+
+    <div class="table-wrap">
+        <table class="markets-table">
+            <thead>
+                <tr>
+                    <th class="col-watch"></th>
+                    <th class="col-rank">#</th>
+                    <th class="col-name">Asset</th>
+                    <th class="col-price sortable" data-sort="price">Price</th>
+                    <th class="col-change sortable" data-sort="change24h">24h</th>
+                    <th class="col-change sortable hide-sm" data-sort="change7d">7d</th>
+                    <th class="col-mcap sortable hide-sm" data-sort="mcap">Market Cap</th>
+                    <th class="col-volume sortable hide-md" data-sort="volume">Volume (24h)</th>
+                    <th class="col-spark hide-sm">Last 7d</th>
+                </tr>
+            </thead>
+            <tbody id="marketsBody">
+                <tr class="loading-row"><td colspan="9">Loading markets…</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <p class="footnote">
+        Data from <a href="https://binance-docs.github.io/apidocs/spot/en/" target="_blank" rel="noopener">Binance public API</a>.
+        Auto-refreshes every 45 seconds. Not investment advice.
+    </p>
+</main>
+
+<!-- ============ DETAIL MODAL ============ -->
+<div class="modal-backdrop" id="modalBackdrop" hidden>
+    <article class="modal" role="dialog" aria-labelledby="modalCoinName">
+        <header class="modal-header">
+            <div class="modal-coin">
+                <img id="modalIcon" alt="" width="40" height="40">
+                <div>
+                    <h2 id="modalCoinName">—</h2>
+                    <span class="modal-symbol" id="modalSymbol">—</span>
+                </div>
+            </div>
+            <button class="close-btn" id="modalClose" aria-label="Close">×</button>
+        </header>
+
+        <div class="modal-price-row">
+            <div>
+                <span class="stat-label">Price</span>
+                <span class="modal-price" id="modalPrice">—</span>
+            </div>
+            <div>
+                <span class="stat-label">24h Change</span>
+                <span class="modal-change" id="modalChange">—</span>
+            </div>
+        </div>
+
+        <div class="chart-range">
+            <button class="range-btn" data-days="1">24h</button>
+            <button class="range-btn is-active" data-days="7">7d</button>
+            <button class="range-btn" data-days="30">30d</button>
+            <button class="range-btn" data-days="90">90d</button>
+            <button class="range-btn" data-days="365">1y</button>
+        </div>
+
+        <div class="chart-wrap">
+            <canvas id="modalChart"></canvas>
+            <div class="chart-loading" id="chartLoading" hidden>Loading chart…</div>
+        </div>
+
+        <div class="modal-grid">
+            <div><span class="stat-label">Market Cap</span><span class="stat-value-sm" id="modalMcap">—</span></div>
+            <div><span class="stat-label">Volume (24h)</span><span class="stat-value-sm" id="modalVolume">—</span></div>
+            <div><span class="stat-label">Circulating Supply</span><span class="stat-value-sm" id="modalSupply">—</span></div>
+            <div><span class="stat-label">All-Time High</span><span class="stat-value-sm" id="modalAth">—</span></div>
+        </div>
+    </article>
+</div>
+
+<!-- ============ TOAST ============ -->
+<div class="toast" id="toast" hidden></div>
+
+<!-- Chart.js via CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
